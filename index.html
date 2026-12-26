@@ -2466,6 +2466,53 @@ html{scrollbar-gutter:stable}
     opacity: 1 !important;
   }
 
+  /* 1b — scroll reveals are static on phones: same final layout and colour,
+         without dozens of JS-driven style rewrites while scrolling */
+  .js [data-reveal],
+  .js [data-reveal-group] .reveal-child,
+  .js .packaging-line,
+  .js .series-hero-title .line-inner,
+  .js .series-name .line-inner,
+  .js .series-art,
+  .js .series-kicker,
+  .js .series-desc,
+  .js .series-foot,
+  .js .series-points li,
+  .js .brandnote-title .line-inner,
+  .js .brandnote-line,
+  .js .brandnote-signature,
+  .js .brandnote-art,
+  .js .package-visual {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  /* 1c — freeze the slow decorative background loops on phones. Their full
+         static composition remains; only the 36–64 s drift stops. */
+  .bg-orb,
+  .bg-silk,
+  .bg-dust,
+  .bg-dust i {
+    animation: none !important;
+  }
+  .hero-logo-plate svg,
+  .story-sketch svg,
+  .craft-sketch svg,
+  .brandnote-art .brandnote-illustration-svg,
+  .package-visual .package-svg,
+  .series-hero-art svg,
+  .story-panel,
+  .pillar,
+  .booking-card,
+  .craft-step,
+  .home-standard-band,
+  .footer-inner,
+  .series-visual,
+  .package-card {
+    animation: none !important;
+  }
+
   /* 2 — warm light behind the hero glass so the refraction has depth */
   .hero-mist {
     background:
@@ -2531,7 +2578,6 @@ html{scrollbar-gutter:stable}
   .hero-logo-plate::before {
     background: linear-gradient(135deg, rgba(255, 247, 234, 0) 30%, rgba(255, 247, 234, .44) 45%, rgba(241, 232, 216, .22) 54%, rgba(216, 199, 170, .07) 63%, rgba(216, 199, 170, 0) 73%);
     opacity: .66;
-    animation: jueMobileGlassFlow 8.5s var(--ease) infinite;
   }
   .hero-logo-plate::after {
     border-color: rgba(255, 245, 230, .22);
@@ -2597,16 +2643,37 @@ html{scrollbar-gutter:stable}
       0 18px 44px rgba(0, 0, 0, .48),
       0 0 26px rgba(216, 199, 170, .075);
   }
-}
 
-@keyframes jueMobileGlassFlow {
-  0%, 38% { transform: translate3d(-82%, 0, 0); opacity: .52; }
-  57% { transform: translate3d(74%, 0, 0); opacity: .80; }
-  64%, 100% { transform: translate3d(76%, 0, 0); opacity: .26; }
-}
-
-@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-  .hero-logo-plate::before { animation: none !important; }
+  /* 8 — GPU budget: keep the real backdrop refraction only on the signature
+         fixed header buttons, the hero logo plate and the open menu.
+         Panels, buttons and chips keep the exact same luminous glass gradients,
+         rims and glows, but stop re-blurring large areas on every scroll frame. */
+  .glass:not(.menu-toggle):not(.menu-panel):not(.hero-logo-plate),
+  .glass-dark,
+  .view-booking .booking-card,
+  .view-booking .qr-shell,
+  .view-booking .qr-paper,
+  .view-booking .wechat-id,
+  .view-booking .copy-btn,
+  .view-booking .booking-step,
+  .story-panel,
+  .pillar,
+  .home-standard-band,
+  .craft-step,
+  .footer-inner,
+  .brandnote-art,
+  .glass-pill:not(.menu-toggle),
+  .flavor-tag,
+  .glass-tag,
+  .flavor-point,
+  .pager-link,
+  .craft-chip,
+  .booking-step,
+  .copy-btn,
+  .intro-skip {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }
 
 </style>
@@ -3876,6 +3943,7 @@ html{scrollbar-gutter:stable}
   function setupReveals(view) {
     if (!view) return;
     clearReveals();
+    if (window.matchMedia('(max-width: 760px)').matches) return;
     if (!gsap || !ST || reduceMotion) return;
 
     const mobileAmp = window.matchMedia('(max-width: 768px)').matches;
@@ -4647,7 +4715,7 @@ html{scrollbar-gutter:stable}
   }
 
   function initBgParallax() {
-    if (!gsap || !ST || !bgArt || reduceMotion) return;
+    if (!gsap || !ST || !bgArt || reduceMotion || window.matchMedia('(max-width: 760px)').matches) return;
     stopBgParallax();
     bgParallax = gsap.to(bgArt, {
       yPercent: -4,
